@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Modern Karanlık Test - Depresyon Testi</title>
+
+<style>
+:root {
+    --bg-color: #0f0f0f;
+    --container-bg: #1a1a1a;
+    --text-color: #fff;
+    --button-bg: #2a2a2a;
+    --button-hover-bg: #3a3a3a;
+    --progress-color: #00ffff;
+    --note-bg: rgba(0,0,0,0.4);
+}
+
+/* Açık tema değişkenleri */
+.light {
+    --bg-color: #fefefe;
+    --container-bg: #fff;
+    --text-color: #111;
+    --button-bg: #ddd;
+    --button-hover-bg: #ccc;
+    --progress-color: #00aaff;
+    --note-bg: rgba(255,255,255,0.5);
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    flex-direction: column;
+    position: relative;
+    transition: background 0.4s, color 0.4s;
+}
+
+/* Tema Toggle */
+#themeToggleContainer {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 1001;
+}
+
+#themeToggle { display: none; }
+
+#themeToggleLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 70px;
+  height: 34px;
+  background: var(--button-bg);
+  border-radius: 50px;
+  cursor: pointer;
+  padding: 0 5px;
+  position: relative;
+  transition: background 0.3s;
+}
+
+#themeToggleLabel .icon {
+  font-size: 18px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#themeToggleLabel .ball {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 28px;
+  height: 28px;
+  background: var(--text-color);
+  border-radius: 50%;
+  transition: transform 0.3s, background 0.3s;
+  z-index: 2;
+}
+
+#themeToggle:checked + #themeToggleLabel .ball {
+  transform: translateX(36px);
+}
+
+/* Sağ üst köşe notu */
+#topRightNote {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-color);
+    background: var(--note-bg);
+    padding: 8px;
+    border-radius: 8px;
+    z-index: 1000;
+    max-width: 220px;
+}
+
+#creditList {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.credit {
+    opacity: 0;
+    font-size: 12px;
+    margin: 2px 0;
+    transform: translateY(-10px);
+    animation: slideFade 0.8s forwards;
+}
+
+@keyframes slideFade {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0);}
+}
+
+/* Üst görsel */
+#topImage {
+    width: 80%;
+    max-width: 250px;
+    height: auto;
+    border-radius: 15px;
+    display: block;
+    margin: 0 auto 15px;
+    box-shadow: 0 0 15px #00ffff50;
+}
+
+/* Başlık */
+#mainTitle {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 25px;
+    display: block;
+    white-space: nowrap;
+}
+
+/* Container */
+.container {
+    max-width: 600px;
+    width: 100%;
+    background: var(--container-bg);
+    padding: 30px 25px;
+    border-radius: 20px;
+    box-shadow: 0 0 25px #00000090;
+    overflow: hidden;
+    position: relative;
+    transition: background 0.4s, color 0.4s;
+}
+
+@keyframes fadeSlide {
+    from { opacity: 0; transform: translateX(40px);}
+    to { opacity: 1; transform: translateX(0);}
+}
+
+h2 {
+    margin-bottom: 20px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Progress Bar */
+.progress-container {
+    width: 100%;
+    height: 10px;
+    background: #2a2a2a;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--progress-color);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+/* Butonlar */
+.options button, .restart {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    padding: 18px;
+    margin: 10px 0;
+    font-size: 18px;
+    border: none;
+    border-radius: 14px;
+    background: var(--button-bg);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 5px #00000070;
+}
+
+.options button::after, .restart::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 120%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: 0.4s;
+}
+
+.options button:hover::after, .restart:hover::after { left: 120%; }
+
+/* Hover / basılı tutma animasyonu */
+.options button:hover, .restart:hover,
+.options button.active, .restart.active {
+    background: var(--button-hover-bg);
+    box-shadow: 0 0 25px #00ffffaa;
+    transform: scale(1.05);
+}
+
+.options button:active, .restart:active {
+    transform: scale(0.95);
+    box-shadow: 0 0 15px #00ffff80 inset;
+}
+
+.slide-in { animation: fadeSlide 0.4s ease forwards; }
+.result { text-align: center; animation: fadeSlide 0.5s; }
+.score { font-size: 28px; margin: 15px 0; }
+
+/* Mobil uyumlu ayarlar */
+@media screen and (max-width: 480px){
+    #mainTitle { font-size: 26px; }
+    .container { padding: 20px 15px; }
+    .options button, .restart { padding: 16px; font-size: 16px; }
+    #topImage { width: 70%; max-width: 180px; }
+    /* Emeği geçenler mobilde altta */
+    #topRightNote {
+        top: auto;
+        bottom: 10px;
+        right: 50%;
+        transform: translateX(50%);
+        max-width: 90%;
+        text-align: center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Tema Toggle -->
+<div id="themeToggleContainer">
+  <input type="checkbox" id="themeToggle" />
+  <label for="themeToggle" id="themeToggleLabel">
+    <span class="icon sun">☀️</span>
+    <div class="ball"></div>
+    <span class="icon moon">🌙</span>
+  </label>
+</div>
+
+<div id="topRightNote">
+SAÜ TIP ÖĞRENCİLERİ PROJESİDİR.<br><br>
+-Emeği Geçenler-<br>
+<div id="creditList"></div>
+</div>
+
+<img id="topImage" src="https://i.postimg.cc/5Yzg2C0q/your-image.jpg" alt="Test Görseli">
+<h1 id="mainTitle">DEPRESYONDA MISINIZ?</h1>
+
+<div class="container">
+    <h2 id="questionText">Yükleniyor...</h2>
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="options" id="optionsBox"></div>
+</div>
+
+<script>
+// Tema toggle
+const toggleCheckbox = document.getElementById("themeToggle");
+toggleCheckbox.addEventListener("change", () => {
+  document.body.classList.toggle("light");
+});
+
+// Test soruları
+const questions = [
+    "Kendimi üzgün, çökkün veya umutsuz hissettim.",
+    "Bir şeylerden zevk alma veya ilgilenme isteğim azaldı.",
+    "Enerjim düşük hissedildi; çabuk yoruldum.",
+    "Uykuya dalmakta zorlandım, sık uyandım veya fazla uyudum.",
+    "İştahta belirgin bir artış veya azalma yaşadım.",
+    "Kendimi değersiz, yetersiz veya suçlu hissettim.",
+    "Konsantrasyonum azaldı; dikkatim çabuk dağıldı.",
+    "Hareketlerimde veya konuşmamda belirgin bir yavaşlama veya huzursuzluk fark ettim.",
+    "Günlük işleri yapmak gözümde büyüdü veya zor geldi.",
+    "Hayata karşı isteksizlik ve karamsarlık hissettim."
+];
+
+let current = 0;
+let score = 0;
+
+// Emeği geçenler listesi
+const credits = ["Taha Berk AY", "Ahmet Faruk EKEN", "Gülfem Sude KONURALP", "İrem BOZDOĞAN", "Alperen KONDAKÇI"];
+const creditListDiv = document.getElementById("creditList");
+let creditIndex = 0;
+function showNextCredit() {
+    if(creditIndex < credits.length){
+        const span = document.createElement("div");
+        span.className = "credit";
+        span.textContent = credits[creditIndex];
+        creditListDiv.appendChild(span);
+        creditIndex++;
+        setTimeout(showNextCredit, 1000);
+    }
+}
+showNextCredit();
+
+function loadQuestion() {
+    const questionText = document.getElementById("questionText");
+    const optionsBox = document.getElementById("optionsBox");
+    const progressBar = document.getElementById("progressBar");
+
+    questionText.textContent = (current + 1) + ") " + questions[current];
+    questionText.classList.remove("slide-in");
+    void questionText.offsetWidth;
+    questionText.classList.add("slide-in");
+
+    optionsBox.innerHTML = `
+        <button onclick="answer(0)" class="slide-in">0 = Hiç</button>
+        <button onclick="answer(1)" class="slide-in">1 = Birkaç gün</button>
+        <button onclick="answer(2)" class="slide-in">2 = Günlerin yarısından çoğu</button>
+        <button onclick="answer(3)" class="slide-in">3 = Neredeyse her gün</button>
+    `;
+
+    const buttons = optionsBox.querySelectorAll("button");
+    buttons.forEach(btn => {
+        btn.addEventListener("touchstart", () => btn.classList.add("active"));
+        btn.addEventListener("touchend", () => btn.classList.remove("active"));
+    });
+
+    progressBar.style.width = (current / questions.length) * 100 + "%";
+}
+
+function answer(val) {
+    score += val;
+    current++;
+    if(current < questions.length){
+        loadQuestion();
+    } else {
+        showResult();
+        document.getElementById("progressBar").style.width = "100%";
+    }
+}
+
+function showResult(){
+    let comment = "";
+    if(score <=4) comment="Minimal semptom";
+    else if(score<=9) comment="Hafif depresif belirtiler";
+    else if(score<=14) comment="Orta düzey belirtiler";
+    else if(score<=19) comment="Belirgin düzey belirtiler";
+    else comment="Şiddetli depresif belirtiler";
+
+    document.querySelector(".container").innerHTML=`
+        <div class='result'>
+            <h2>Test Bitti</h2>
+            <div class='score'>Toplam Puan: ${score}</div>
+            <p>${comment}</p>
+            <button class='restart' onclick="location.reload()">Tekrar Başla</button>
+        </div>
+    `;
+}
+
+// RGB başlık animasyonu
+const title = document.getElementById("mainTitle");
+let hue = 0;
+setInterval(() => {
+    hue = (hue + 3) % 360;
+    title.style.color = `hsl(${hue}, 100%, 50%)`;
+}, 50);
+
+loadQuestion();
+</script>
+</body>
+</html>
